@@ -1,0 +1,36 @@
+
+<form method="GET"
+        class="content-panel mb-4">
+
+    <div class="row g-3 align-items-end">
+
+        <div class="col-md-6">
+
+            {{ month_form.month.label_tag }}
+
+            {{ month_form.month }}
+
+            {% for error in month_form.month.errors %}
+
+                <small class="text-danger">
+                    {{ error }}
+                </small>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="col-md-4">
+
+            <button type="submit"
+                    class="btn btn-success">
+
+                Apply Month
+
+            </button>
+
+        </div>
+
+    </div>
+
+</form>

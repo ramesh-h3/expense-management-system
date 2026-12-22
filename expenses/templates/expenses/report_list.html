@@ -1,0 +1,312 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+    Reports | ExpenseTrack
+{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+
+    <h1 class="fw-bold">
+        Financial Reports
+    </h1>
+
+    <p class="text-secondary">
+
+        Review your monthly financial activity.
+
+    </p>
+
+</div>
+
+{% include 'expenses/month_filter.html' %}
+
+
+{% if month %}
+
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
+
+    <h4 class="fw-bold mb-0">
+
+        Overview — {{ month|date:"F Y" }}
+
+    </h4>
+
+    <a href="{% url 'export_csv' %}?month={{ month|date:'Y-m' }}"
+       class="btn btn-success">
+
+        Download CSV
+
+    </a>
+
+</div>
+
+
+<!-- Financial summary -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Monthly Income
+            </p>
+
+            <h2 class="summary-value income-text">
+
+                ₹{{ summary.income|floatformat:2 }}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Monthly Expenses
+            </p>
+
+            <h2 class="summary-value expense-text">
+
+                ₹{{ summary.expenses|floatformat:2 }}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Monthly Balance
+            </p>
+
+            <h2 class="summary-value">
+
+                ₹{{ summary.balance|floatformat:2 }}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Savings Rate
+            </p>
+
+            <h2 class="summary-value">
+
+                {% if summary.savings_rate is not None %}
+
+                    {{ summary.savings_rate|floatformat:2 }}%
+
+                {% else %}
+
+                    N/A
+
+                {% endif %}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Category-wise report -->
+
+<div class="content-panel mb-4">
+
+    <h4 class="fw-bold mb-4">
+        Category-wise Summary
+    </h4>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Total Amount</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for row in category_totals %}
+
+                <tr>
+
+                    <td>{{ row.category__name }}</td>
+
+                    <td>
+
+                        {% if row.category__type == 'income' %}
+
+                            <span class="badge text-bg-success">
+                                Income
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge text-bg-danger">
+                                Expense
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        ₹{{ row.total|floatformat:2 }}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="3"
+                        class="text-center py-4">
+
+                        No category records available.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- Monthly transaction report -->
+
+<div class="content-panel">
+
+    <h4 class="fw-bold mb-4">
+
+        Transactions ({{ transaction_count }})
+
+    </h4>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover transaction-table">
+
+            <thead>
+
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for transaction in transactions %}
+
+                <tr>
+
+                    <td>{{ transaction.title }}</td>
+
+                    <td>
+                        {{ transaction.category.name }}
+                    </td>
+
+                    <td>
+                        {{ transaction.category.get_type_display }}
+                    </td>
+
+                    <td>
+
+                        {% if transaction.category.type == 'income' %}
+
+                            <span class="income-text">
+
+                                +₹{{ transaction.amount|floatformat:2 }}
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="expense-text">
+
+                                -₹{{ transaction.amount|floatformat:2 }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ transaction.date|date:"d M Y" }}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="text-center py-5">
+
+                        No transactions for this month.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

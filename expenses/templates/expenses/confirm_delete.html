@@ -1,0 +1,50 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+    {{ page_title }} | ExpenseTrack
+{% endblock %}
+
+{% block content %}
+
+<div class="content-panel"
+     style="max-width: 600px;">
+
+    <h2 class="text-danger mb-4">
+
+        {{ page_title }}
+
+    </h2>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ object }}</strong>?
+    </p>
+
+    <p class="text-secondary">
+        If successful, this action cannot be undone.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit"
+                class="btn btn-danger">
+
+            Yes, Delete
+
+        </button>
+
+        <a href="{% url cancel_url %}"
+           class="btn btn-secondary">
+
+            Cancel
+
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

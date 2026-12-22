@@ -1,0 +1,506 @@
+
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}
+    Dashboard | ExpenseTrack
+{% endblock %}
+
+{% block content %}
+
+<section class="mb-4">
+
+    <h1 class="fw-bold">Dashboard</h1>
+
+    <p class="text-secondary">
+        Welcome back, {{ user.username }}!
+    </p>
+    <p class="small text-secondary">
+        {{ user.email }}
+    </p>
+
+{% if budget_summary.overspent_count %}
+
+    <div class="alert alert-danger">
+
+        You have exceeded
+
+        {{ budget_summary.overspent_count }}
+
+        budget(s) this month.
+
+        <a href="{% url 'budget_list' %}"
+           class="alert-link">
+
+            Review Budgets
+
+        </a>
+
+    </div>
+
+{% endif %}
+
+
+{% if budget_summary.warning_count %}
+
+    <div class="alert alert-warning">
+
+        {{ budget_summary.warning_count }}
+
+        budget(s) are near or at their limit.
+
+        <a href="{% url 'budget_list' %}"
+           class="alert-link">
+
+            View Budgets
+
+        </a>
+
+    </div>
+
+{% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <a href="{% url 'income_create' %}"
+        class="btn btn-success">
+            + Add Income
+        </a>
+
+        <a href="{% url 'expense_create' %}"
+        class="btn btn-danger">
+            + Add Expense
+        </a>
+
+        <a href="{% url 'transaction_list' %}"
+        class="btn btn-outline-primary">
+            View All Transactions
+        </a>
+
+    </div>
+
+</section>
+
+<!-- Financial Overview -->
+
+<h4 class="fw-bold mb-3">
+    All-Time Financial Overview
+</h4>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Total Income
+            </p>
+
+            <h2 class="summary-value income-text">
+                ₹{{ total_income|floatformat:2 }}
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Total Expenses
+            </p>
+
+            <h2 class="summary-value expense-text">
+                ₹{{ total_expenses|floatformat:2 }}
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Available Balance
+            </p>
+
+            <h2 class="summary-value
+                {% if balance < 0 %}
+                    expense-text
+                {% else %}
+                    income-text
+                {% endif %}">
+
+                ₹{{ balance|floatformat:2 }}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Savings Rate
+            </p>
+
+            <h2 class="summary-value
+                {% if balance < 0 %}
+                    expense-text
+                {% else %}
+                    income-text
+                {% endif %}">
+
+                {% if savings_rate is not None %}
+
+                    {{ savings_rate|floatformat:2 }}%
+
+                {% else %}
+
+                    N/A
+
+                {% endif %}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Monthly Overview -->
+
+<div class="content-panel mb-4">
+
+    <h4 class="fw-bold mb-4">
+
+        Monthly Overview — {{ current_month }}
+
+    </h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+
+            <p class="summary-label">
+                Monthly Income
+            </p>
+
+            <h3 class="income-text">
+                ₹{{ monthly_income|floatformat:2 }}
+            </h3>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <p class="summary-label">
+                Monthly Expenses
+            </p>
+
+            <h3 class="expense-text">
+                ₹{{ monthly_expenses|floatformat:2 }}
+            </h3>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <p class="summary-label">
+                Monthly Balance
+            </p>
+
+            <h3 class="
+                {% if monthly_balance < 0 %}
+                    expense-text
+                {% else %}
+                    income-text
+                {% endif %}">
+
+                ₹{{ monthly_balance|floatformat:2 }}
+
+            </h3>
+
+        </div>
+
+    </div>
+
+    <hr>
+
+    <p class="mb-0">
+
+        Monthly Savings Rate:
+
+        <strong>
+
+            {% if monthly_savings_rate is not None %}
+
+                {{ monthly_savings_rate|floatformat:2 }}%
+
+            {% else %}
+
+                N/A
+
+            {% endif %}
+
+        </strong>
+
+    </p>
+
+</div>
+
+
+<!-- Financial Analytics -->
+
+<section class="mb-4">
+
+    <h4 class="fw-bold mb-3">
+        Financial Analytics
+    </h4>
+
+    <div class="row g-3">
+
+        <div class="col-12 col-xl-7">
+
+            <div class="content-panel h-100">
+
+                <h5 class="fw-bold mb-3">
+                    Income vs Expenses
+                </h5>
+
+                <p class="text-secondary small">
+                    Last six calendar months
+                </p>
+
+                <div class="chart-container">
+
+                    <canvas
+                        id="monthlyChart"
+                        role="img"
+                        aria-label="Monthly income and expense bar chart">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-12 col-xl-5">
+
+            <div class="content-panel h-100">
+
+                <h5 class="fw-bold mb-3">
+                    Expense Breakdown
+                </h5>
+
+                <p class="text-secondary small">
+                    {{ current_month }}
+                </p>
+
+                {% if chart_data.categories.labels %}
+
+                    <div class="chart-container">
+
+                        <canvas
+                            id="expenseChart"
+                            role="img"
+                            aria-label="Monthly expenses grouped by category">
+                        </canvas>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-secondary text-center py-5">
+
+                        No expenses recorded this month.
+
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <p id="chart-status"
+       class="text-danger small mt-3"
+       hidden>
+        Charts could not be loaded.
+    </p>
+
+</section>
+
+{{ chart_data|json_script:"financial-chart-data" }}
+
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Total Transactions
+            </p>
+
+            <h2 class="summary-value text-primary">
+                {{ transaction_count }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Total Categories
+            </p>
+
+            <h2 class="summary-value">
+                {{ category_count }}
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Recent Transactions -->
+
+<section class="content-panel">
+
+    <h4 class="fw-bold mb-4">
+        Recent Transactions
+    </h4>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover transaction-table">
+
+            <thead>
+
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for transaction in transactions %}
+
+                <tr>
+
+                    <td>
+                        {{ transaction.title }}
+                    </td>
+
+                    <td>
+                        {{ transaction.category.name }}
+                    </td>
+
+                    <td>
+
+                        {% if transaction.category.type == 'income' %}
+
+                            <span class="badge text-bg-success">
+                                Income
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge text-bg-danger">
+                                Expense
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if transaction.category.type == 'income' %}
+
+                            <span class="income-text">
+                                +₹{{ transaction.amount|floatformat:2 }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="expense-text">
+                                -₹{{ transaction.amount|floatformat:2 }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ transaction.date|date:"d M Y" }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="text-center text-secondary py-5">
+
+                        No transactions available.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js">
+    </script>
+
+    <script src="{% static 'js/dashboard.js' %}">
+    </script>
+
+{% endblock %}

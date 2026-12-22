@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Private configuration
+.env
+.env.*
+!.env.example
+
+# Database and private backups
+*.sqlite3
+*.sqlite3-*
+backups/
+data.json
+mysql-data.json
+*.sql
+
+# Generated static files
+staticfiles/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/

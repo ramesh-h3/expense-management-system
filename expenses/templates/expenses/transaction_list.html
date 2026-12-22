@@ -1,0 +1,342 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+    Transactions | ExpenseTrack
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
+
+    <div>
+
+        <h1 class="fw-bold">Transactions</h1>
+
+        <p class="text-secondary">
+            View all your financial activity.
+        </p>
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        <a href="{% url 'income_create' %}"
+           class="btn btn-success">
+            + Add Income
+        </a>
+
+        <a href="{% url 'expense_create' %}"
+           class="btn btn-danger">
+            + Add Expense
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="content-panel">
+
+    <h4 class="fw-bold">
+        All Transactions ({{ transaction_count }})
+    </h4>
+
+
+<!-- Transaction Filters -->
+
+<div class="content-panel mb-4">
+
+    <h4 class="fw-bold mb-3">
+        Search and Filter
+    </h4>
+
+    <form method="GET"
+          action="{% url 'transaction_list' %}">
+
+        {{ filter_form.non_field_errors }}
+
+        <div class="row g-3">
+
+            {% for field in filter_form %}
+
+                <div class="col-12 col-md-6 col-xl-4">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                        <small class="text-danger">
+                            {{ error }}
+                        </small>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+
+            <button type="submit"
+                    class="btn btn-success">
+
+                Apply Filters
+
+            </button>
+
+            <a href="{% url 'transaction_list' %}"
+               class="btn btn-outline-secondary">
+
+                Reset
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Filtered Income
+            </p>
+
+            <h2 class="summary-value income-text">
+                ₹{{ filtered_summary.income|floatformat:2 }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Filtered Expenses
+            </p>
+
+            <h2 class="summary-value expense-text">
+                ₹{{ filtered_summary.expenses|floatformat:2 }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Filtered Balance
+            </p>
+
+            <h2 class="summary-value">
+                ₹{{ filtered_summary.balance|floatformat:2 }}
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+    
+    <div class="table-responsive mt-4">
+
+        <table class="table table-hover transaction-table">
+
+            <thead>
+
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for transaction in transactions %}
+
+                <tr>
+
+                    <td>{{ transaction.title }}</td>
+
+                    <td>{{ transaction.category.name }}</td>
+
+                    {% if transaction.category.type == 'income' %}
+
+                        <td>
+                            <span class="badge text-bg-success">
+                                Income
+                            </span>
+                        </td>
+
+                        <td class="income-text">
+                            +₹{{ transaction.amount|floatformat:2 }}
+                        </td>
+
+                    {% else %}
+
+                        <td>
+                            <span class="badge text-bg-danger">
+                                Expense
+                            </span>
+                        </td>
+
+                        <td class="expense-text">
+                            -₹{{ transaction.amount|floatformat:2 }}
+                        </td>
+
+                    {% endif %}
+
+                    <td>
+                        {{ transaction.date|date:"d M Y" }}
+                    </td>
+
+                    <td class="text-nowrap">
+
+                        {% if transaction.category.type == 'income' %}
+
+                            <a href="{% url 'income_update' transaction.pk %}"
+                               class="btn btn-outline-primary btn-sm">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'income_delete' transaction.pk %}"
+                               class="btn btn-outline-danger btn-sm">
+                                Delete
+                            </a>
+
+                        {% else %}
+
+                            <a href="{% url 'expense_update' transaction.pk %}"
+                               class="btn btn-outline-primary btn-sm">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'expense_delete' transaction.pk %}"
+                               class="btn btn-outline-danger btn-sm">
+                                Delete
+                            </a>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6"
+                        class="text-center py-5">
+
+                        No transactions available.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- Pagination -->
+
+<div class="d-flex flex-wrap
+            justify-content-between
+            align-items-center gap-3 mt-4">
+
+    <p class="text-secondary mb-0">
+
+        Showing {{ page_obj.start_index }}
+        to {{ page_obj.end_index }}
+        of {{ transaction_count }} transactions
+
+    </p>
+
+    {% if page_obj.has_other_pages %}
+
+        <nav class="d-flex align-items-center gap-2"
+             aria-label="Transaction pages">
+
+            {% if page_obj.has_previous %}
+
+                <a href="{% querystring page=1 %}"
+                   class="btn btn-outline-secondary btn-sm">
+
+                    First
+
+                </a>
+
+                <a href="{% querystring page=page_obj.previous_page_number %}"
+                   class="btn btn-outline-secondary btn-sm">
+
+                    Previous
+
+                </a>
+
+            {% endif %}
+
+            <span class="px-2">
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a href="{% querystring page=page_obj.next_page_number %}"
+                   class="btn btn-outline-primary btn-sm">
+
+                    Next
+
+                </a>
+
+                <a href="{% querystring page=page_obj.paginator.num_pages %}"
+                   class="btn btn-outline-primary btn-sm">
+
+                    Last
+
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+</div>
+
+
+{% endblock %}

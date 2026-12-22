@@ -1,0 +1,263 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+    Budgets | ExpenseTrack
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
+
+    <div>
+
+        <h1 class="fw-bold">Monthly Budgets</h1>
+
+        <p class="text-secondary">
+            Set spending limits and track your expenses.
+        </p>
+
+    </div>
+
+    <a href="{% url 'budget_create' %}"
+        class="btn btn-success">
+
+        + Add Budget
+
+    </a>
+
+</div>
+
+{% include 'expenses/month_filter.html' %}
+
+{% if month %}
+
+<h4 class="fw-bold mb-3">
+    {{ month|date:"F Y" }}
+</h4>
+
+
+<!-- Budget summary -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Allocated Budget
+            </p>
+
+            <h2 class="summary-value">
+
+                ₹{{ summary.total_budget|floatformat:2 }}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Budgeted Spending
+            </p>
+
+            <h2 class="summary-value expense-text">
+
+                ₹{{ summary.budgeted_spending|floatformat:2 }}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="summary-card">
+
+            <p class="summary-label">
+                Remaining Budget
+            </p>
+
+            <h2 class="summary-value">
+
+                ₹{{ summary.total_remaining|floatformat:2 }}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Overspending alerts -->
+
+{% if summary.overspent_count %}
+
+    <div class="alert alert-danger">
+
+        {{ summary.overspent_count }}
+        budget(s) have been exceeded.
+
+    </div>
+
+{% endif %}
+
+{% if summary.warning_count %}
+
+    <div class="alert alert-warning">
+
+        {{ summary.warning_count }}
+        budget(s) are near or at their limit.
+
+    </div>
+
+{% endif %}
+
+{% if summary.unbudgeted_spending > 0 %}
+
+    <div class="alert alert-info">
+
+        ₹{{ summary.unbudgeted_spending|floatformat:2 }}
+        was spent in categories without a budget.
+
+    </div>
+
+{% endif %}
+
+
+<!-- Individual budget cards -->
+
+<div class="row g-3">
+
+    {% for row in summary.rows %}
+
+        <div class="col-12 col-lg-6">
+
+            <div class="content-panel h-100">
+
+                <div class="d-flex justify-content-between
+                            align-items-center mb-3 gap-2">
+
+                    <h5 class="fw-bold mb-0">
+
+                        {{ row.budget.category.name }}
+
+                    </h5>
+
+                    <span class="badge text-bg-{{ row.color }}">
+
+                        {{ row.status }}
+
+                    </span>
+
+                </div>
+
+                <div class="d-flex justify-content-between
+                            flex-wrap gap-2 mb-2">
+
+                    <span>
+
+                        Spent:
+                        ₹{{ row.spent|floatformat:2 }}
+
+                    </span>
+
+                    <span>
+
+                        Limit:
+                        ₹{{ row.budget.amount|floatformat:2 }}
+
+                    </span>
+
+                </div>
+
+                <div class="progress budget-progress"
+                     role="progressbar"
+                     aria-label="{{ row.budget.category.name }} budget used"
+                     aria-valuenow="{{ row.progress|floatformat:'0u' }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+
+                    <div class="progress-bar bg-{{ row.color }}"
+                         style="width: {{ row.progress|floatformat:'2u' }}%;">
+                    </div>
+
+                </div>
+
+                <p class="mt-2">
+
+                    {{ row.usage|floatformat:2 }}% used
+
+                </p>
+
+                {% if row.overspent_amount > 0 %}
+
+                    <p class="text-danger fw-bold">
+
+                        Over budget by
+                        ₹{{ row.overspent_amount|floatformat:2 }}
+
+                    </p>
+
+                {% else %}
+
+                    <p class="text-success">
+
+                        Remaining:
+                        ₹{{ row.remaining|floatformat:2 }}
+
+                    </p>
+
+                {% endif %}
+
+                <div class="d-flex gap-2">
+
+                    <a href="{% url 'budget_update' row.budget.pk %}"
+                       class="btn btn-outline-primary btn-sm">
+
+                        Edit
+
+                    </a>
+
+                    <a href="{% url 'budget_delete' row.budget.pk %}"
+                       class="btn btn-outline-danger btn-sm">
+
+                        Delete
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="col-12">
+
+            <div class="content-panel text-center">
+
+                No budgets created for this month.
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}

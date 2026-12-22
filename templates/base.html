@@ -1,0 +1,175 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+            content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}ExpenseTrack{% endblock %}
+    </title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+        href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+    {% if user.is_authenticated %}
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+
+            <h2 class="brand">ExpenseTrack</h2>
+
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="{% url 'home' %}"
+                    class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'transaction_list' %}"
+                class="nav-item
+                {% if request.resolver_match.url_name == 'transaction_list' %}
+                    active
+                {% endif %}">
+
+                    Transactions
+
+                </a>
+
+                <a href="{% url 'income_list' %}"
+                class="nav-item
+                {% if request.resolver_match.url_name|slice:':7' == 'income_' %}
+                    active
+                {% endif %}">
+
+                    Income
+
+                </a>
+
+                <a href="{% url 'expense_list' %}"
+                    class="nav-item {% if request.resolver_match.url_name in 'expense_list expense_create expense_update expense_delete' %}active{% endif %}">
+                    Expenses
+                </a>
+
+                <a href="{% url 'category_list' %}"
+                    class="nav-item {% if request.resolver_match.url_name in 'category_list category_create category_update category_delete' %}active{% endif %}">
+                    Categories
+                </a>
+
+                <a href="{% url 'budget_list' %}"
+                    class="nav-item
+                    {% if request.resolver_match.url_name|slice:':7' == 'budget_' %}
+                        active
+                    {% endif %}">
+
+                        Budgets
+
+                </a>
+
+                <a href="{% url 'report_list' %}"
+                    class="nav-item
+                    {% if request.resolver_match.url_name == 'report_list' %}
+                        active
+                    {% endif %}">
+                        Reports
+                </a>
+
+            </nav>
+
+            <div class="sidebar-profile">
+
+                <div class="avatar">
+                    {{ user.username|first|upper }}
+                </div>
+
+                <div>
+                    <strong>{{ user.username }}</strong>
+                    <small>Personal account</small>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <h5 class="mb-0">Expense Management</h5>
+                </div>
+
+                <form method="POST"
+                        action="{% url 'accounts:logout' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-outline-danger btn-sm">
+                        Logout
+                    </button>
+
+                </form>
+
+            </header>
+
+    {% else %}
+
+        <main class="auth-layout">
+
+    {% endif %}
+
+    {% if messages %}
+
+    {% for message in messages %}
+
+        <div class="alert {% if message.level_tag == 'error' %}alert-danger{% else %}alert-{{ message.level_tag }}{% endif %}"
+            role="alert">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+    {% endif %}
+    
+    {% block content %}
+
+    {% endblock %}
+
+
+        </main>
+
+    {% if user.is_authenticated %}
+
+    </div>
+
+    {% endif %}
+
+{% block extra_js %}
+{% endblock %}
+
+</body>
+
+</html>
